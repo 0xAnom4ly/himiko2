@@ -1,0 +1,35 @@
+ The ULTIMATE Stack:
+
+  Threadless Injection (9/10) +
+  Module Stomping (9/10) +
+  Caro-Kann (9/10) +
+  Exception Dispatcher (10/10) +
+  Fibers (8/10) +
+  Indirect Syscalls (9/10)
+
+  How They Combine:
+
+  Scenario 1: Remote ThreadlessStompingKann
+  1. Open target process (explorer.exe)
+  2. Map combase.dll via NtCreateSection/NtMapViewOfSection (Module Stomping)
+  3. Find export in combase.dll (e.g., DllGetClassObject)
+  4. Allocate encrypted shellcode + Caro-Kann stub near export (within 2GB)
+  5. Hook export with 5-byte call to Caro-Kann stub (Threadless)
+  6. Wait for legitimate DllGetClassObject call
+  7. Hook triggers → Caro-Kann decrypts → Shellcode executes → Hook self-cleans
+
+  Result: No CreateThread, memory attributed to combase.dll, encrypted until execution
+  Stealth: 11/10 🔥🔥🔥
+
+  Scenario 2: Local ThreadlessStompingKann with Exception Dispatcher
+  1. Initialize Exception Dispatcher (hook Wow64PrepareForException)
+  2. Map combase.dll via Module Stomping
+  3. Find export in combase.dll
+  4. Write encrypted shellcode + Caro-Kann stub to stomped entry point
+  5. Hook our own process's combase export (5-byte call)
+  6. Trigger the export ourselves (call DllGetClassObject)
+  7. Exception Dispatcher bypasses any hooks on syscalls used
+  8. Caro-Kann decrypts → Shellcode executes from combase.dll
+
+  Result: ULTIMATE++ with threadless execution
+  Stealth: 11.5/10 🔥🔥🔥
